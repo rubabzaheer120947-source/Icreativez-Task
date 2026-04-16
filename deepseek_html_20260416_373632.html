@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>UUID Gen • Rubab Hassan Podcast Tools</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* main card */
+    .uuid-card {
+      max-width: 780px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(0px);
+      border-radius: 2.5rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.02);
+      padding: 2rem 2rem 2rem 2rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* podcast brand accent */
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      border-bottom: 1px solid #e9edf2;
+      padding-bottom: 0.85rem;
+    }
+
+    .podcast-badge {
+      background: #f2e8fa;
+      color: #5e2e8e;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.25rem 0.9rem;
+      border-radius: 40px;
+      letter-spacing: -0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .podcast-badge::before {
+      content: "🎙️";
+      font-size: 0.9rem;
+    }
+
+    .version-badge {
+      background: #eef2ff;
+      color: #1f3a8a;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.25rem 0.8rem;
+      border-radius: 30px;
+      font-family: monospace;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1E2A3E, #2c3e5c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 0.25rem 0 0.25rem 0;
+      letter-spacing: -0.3px;
+    }
+
+    .sub {
+      color: #4a5b6e;
+      font-size: 0.9rem;
+      margin-top: 0.2rem;
+      margin-bottom: 1.8rem;
+      border-left: 3px solid #9b7bb5;
+      padding-left: 0.8rem;
+    }
+
+    /* uuid display area */
+    .uuid-container {
+      background: #f8fafd;
+      border-radius: 1.8rem;
+      padding: 1rem 1.2rem;
+      margin: 1.6rem 0 1.6rem 0;
+      border: 1px solid #e2e9f0;
+      transition: all 0.2s;
+      box-shadow: inset 0 1px 2px #00000008, 0 2px 5px #00000003;
+    }
+
+    .uuid-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      color: #6c7f8f;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .uuid-value {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 1.3rem;
+      font-weight: 500;
+      word-break: break-all;
+      background: #ffffff;
+      padding: 0.9rem 1rem;
+      border-radius: 1.2rem;
+      border: 1px solid #eef2f8;
+      color: #0b2b3b;
+      letter-spacing: 0.2px;
+      transition: 0.1s;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    .uuid-value:hover {
+      background: #ffffffec;
+      border-color: #cddae9;
+    }
+
+    /* action buttons */
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      border: none;
+      font-weight: 600;
+      padding: 0.85rem 1.9rem;
+      border-radius: 3rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      font-family: inherit;
+    }
+
+    .btn-generate {
+      background: #1e2f3f;
+      color: white;
+      border: 1px solid #2c4053;
+    }
+
+    .btn-generate:hover {
+      background: #0f212f;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-copy {
+      background: #ffffff;
+      color: #1f3b4c;
+      border: 1px solid #cfdfed;
+    }
+
+    .btn-copy:hover {
+      background: #f5f9ff;
+      border-color: #b7c9db;
+      transform: translateY(-1px);
+    }
+
+    .toast-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      margin-top: 1.2rem;
+      padding: 0.6rem;
+      border-radius: 2rem;
+      background: #eef3e8;
+      color: #2e6b3e;
+      transition: 0.15s linear;
+      font-weight: 500;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .error-toast {
+      background: #ffe6e5;
+      color: #bc3f2e;
+    }
+
+    .footer-note {
+      margin-top: 2rem;
+      font-size: 0.7rem;
+      text-align: center;
+      color: #7c8b9c;
+      border-top: 1px solid #eef2f7;
+      padding-top: 1.2rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-note span {
+      background: #f0f3f8;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+    }
+
+    @media (max-width: 550px) {
+      .uuid-card {
+        padding: 1.5rem;
+      }
+      .uuid-value {
+        font-size: 1rem;
+        padding: 0.7rem 0.8rem;
+      }
+      .btn {
+        padding: 0.7rem 1.3rem;
+        font-size: 0.85rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="uuid-card">
+  <div class="brand-tag">
+    <div class="podcast-badge">Rubab Hassan • Podcast Hosting</div>
+    <div class="version-badge">RFC 4122 • UUID v4</div>
+  </div>
+  
+  <h1>✨ UUID Generator</h1>
+  <div class="sub">Instantly generate cryptographically random v4 identifiers — copy with one click.</div>
+
+  <!-- UUID display block -->
+  <div class="uuid-container">
+    <div class="uuid-label">
+      <span>⚡ ACTIVE UUID</span>
+      <span>click to copy</span>
+    </div>
+    <div class="uuid-value" id="uuidDisplay" role="textbox" aria-label="Generated UUID" tabindex="0">
+      ——————————
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="button-group">
+    <button class="btn btn-generate" id="generateBtn" aria-label="Generate new UUID">
+      🔄 Generate New UUID
+    </button>
+    <button class="btn btn-copy" id="copyBtn" aria-label="Copy UUID to clipboard">
+      📋 Copy to Clipboard
+    </button>
+  </div>
+
+  <!-- dynamic toast notification -->
+  <div id="toastMsg" class="toast-msg">
+    ✓ UUID copied successfully
+  </div>
+
+  <div class="footer-note">
+    <span>🎙️ Curated for Rubab Hassan Podcast workflow</span>
+    <span>🔐 cryptographically secure (Web Crypto API)</span>
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // DOM elements
+    const uuidDisplay = document.getElementById('uuidDisplay');
+    const generateBtn = document.getElementById('generateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Helper: show temporary message (success or error)
+    let toastTimeout = null;
+    function showMessage(text, isError = false) {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastMsg.textContent = text;
+      toastMsg.classList.remove('show', 'error-toast');
+      if (isError) {
+        toastMsg.classList.add('error-toast');
+      } else {
+        toastMsg.classList.remove('error-toast');
+      }
+      // force reflow for transition
+      void toastMsg.offsetWidth;
+      toastMsg.classList.add('show');
+      toastTimeout = setTimeout(() => {
+        toastMsg.classList.remove('show');
+      }, 2200);
+    }
+
+    // ---------- FALLBACK UUID v4 GENERATOR (secure using crypto.getRandomValues) ----------
+    // This method is RFC-compliant v4 UUID. It's used if crypto.randomUUID is unavailable.
+    function generateUUIDv4Fallback() {
+      // get 16 random bytes (128 bits)
+      const randomBytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(randomBytes);
+      } else {
+        // ultimate fallback (very rare, older browsers) - use Math.random but warn? we try to be robust
+        for (let i = 0; i < 16; i++) {
+          randomBytes[i] = Math.floor(Math.random() * 256);
+        }
+        console.warn("Using Math.random fallback - less secure");
+      }
+      
+      // set version (4) and variant bits
+      // version: 4th nibble of byte 6 (position 6) => 0b0100xxxx
+      randomBytes[6] = (randomBytes[6] & 0x0f) | 0x40;
+      // variant: 8th byte (position 8) => 0b10xxxxxx (RFC 4122)
+      randomBytes[8] = (randomBytes[8] & 0x3f) | 0x80;
+      
+      // convert to hex string with hyphens
+      const hex = Array.from(randomBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;
+    }
+
+    // Primary UUID generation: uses crypto.randomUUID() if available, otherwise fallback.
+    function getNewUUID() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        try {
+          return crypto.randomUUID(); // native v4 uuid
+        } catch (err) {
+          console.warn("crypto.randomUUID failed, using fallback", err);
+          return generateUUIDv4Fallback();
+        }
+      } else {
+        // fallback for older browsers / non-secure contexts
+        return generateUUIDv4Fallback();
+      }
+    }
+
+    // Update display with new UUID
+    function refreshUUID() {
+      const newUUID = getNewUUID();
+      uuidDisplay.textContent = newUUID;
+      // optional: store current uuid for reference (no extra needed)
+      return newUUID;
+    }
+
+    // Get current displayed UUID text (clean)
+    function getCurrentUUID() {
+      return uuidDisplay.textContent;
+    }
+
+    // Copy current UUID to clipboard with modern API + fallback
+    async function copyToClipboard() {
+      const uuid = getCurrentUUID();
+      if (!uuid || uuid === '——————————') {
+        showMessage("⚠️ No valid UUID to copy. Generate one first!", true);
+        return;
+      }
+      
+      try {
+        await navigator.clipboard.writeText(uuid);
+        showMessage(`📋 Copied! ${uuid}`, false);
+      } catch (err) {
+        // fallback for older browsers (execCommand)
+        let fallbackSuccess = false;
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = uuid;
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-1000px';
+          textarea.style.left = '-1000px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const success = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (success) {
+            fallbackSuccess = true;
+            showMessage(`📋 Copied! ${uuid}`, false);
+          } else {
+            throw new Error('execCommand failed');
+          }
+        } catch (fallbackErr) {
+          console.error("Clipboard fallback error", fallbackErr);
+          showMessage("❌ Copy failed: manual copy not allowed. Select and copy manually.", true);
+        }
+        if (!fallbackSuccess) return;
+      }
+    }
+
+    // UUID display click also copies (UX improvement)
+    function handleDisplayClick() {
+      copyToClipboard();
+    }
+
+    // Generate new UUID and also reset any lingering toast
+    function handleGenerate() {
+      refreshUUID();
+      showMessage("✨ New UUID generated", false);
+      // optional: provide gentle feedback
+    }
+
+    // Initialize the tool: generate first UUID on load, attach event listeners
+    function init() {
+      // generate first uuid
+      refreshUUID();
+      
+      // attach events
+      generateBtn.addEventListener('click', handleGenerate);
+      copyBtn.addEventListener('click', copyToClipboard);
+      uuidDisplay.addEventListener('click', handleDisplayClick);
+      
+      // additional accessibility: keyboard enter on display copies
+      uuidDisplay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          copyToClipboard();
+        }
+      });
+      
+      // optional: set title for uuidDisplay for tooltip
+      uuidDisplay.setAttribute('title', 'Click to copy UUID');
+    }
+    
+    // Start everything when DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+</body>
+</html>
